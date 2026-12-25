@@ -23,7 +23,7 @@ export interface Category {
   color: CategoryColor;
   unitIds: string[];
   /** Optional interactive tool for this topic, shown as a button on its page. */
-  feature?: { href: string; label: string };
+  feature?: { href: string; label: string; blurb: string };
 }
 
 export type CategoryColor =

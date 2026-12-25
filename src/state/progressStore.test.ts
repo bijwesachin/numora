@@ -38,6 +38,20 @@ describe('progress store', () => {
     ]);
   });
 
+  it('loads progress saved before the Fraction Lab existed, and adds lesson results to it', async () => {
+    const old = { ...emptySnapshot(), bookmarks: ['fractions-equivalent-001'] };
+    const repo = new InMemoryProgressRepository(parseSnapshot(old));
+    const store = createProgressStore(repo);
+    await store.getState().hydrate();
+    expect(store.getState().fractionLessons).toEqual({});
+    store.getState().recordFractionResult('simplify', { problemId: 'a', solved: true, sawSteps: false });
+
+    const reopened = createProgressStore(new InMemoryProgressRepository(parseSnapshot(JSON.parse(JSON.stringify(await repo.load())))));
+    await reopened.getState().hydrate();
+    expect(reopened.getState().bookmarks).toEqual({ 'fractions-equivalent-001': true });
+    expect(reopened.getState().fractionLessons.simplify?.solved).toEqual(['a']);
+  });
+
   it('toggling a bookmark twice removes it', async () => {
     const store = createProgressStore(new InMemoryProgressRepository());
     await store.getState().hydrate();

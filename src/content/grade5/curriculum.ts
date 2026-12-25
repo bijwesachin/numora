@@ -127,7 +127,7 @@ const CATEGORY_DEFS: CategoryDef[] = [
     blurb: 'Every fact up to 15 × 15',
     icon: '⚡',
     color: 'fuchsia',
-    feature: { href: '/times-tables', label: 'Open the Times Table Lab' },
+    feature: { href: '/times-tables', label: 'Open the Times Table Lab', blurb: 'Interactive chart, tricks and a speed game — all saved to your progress.' },
     units: [
       {
         id: 'times-tables',
@@ -149,6 +149,7 @@ const CATEGORY_DEFS: CategoryDef[] = [
     blurb: 'Parts of a whole and how to work with them',
     icon: '🍕',
     color: 'amber',
+    feature: { href: '/fractions', label: 'Open the Fraction Lab', blurb: 'Five short lessons with step-by-step examples and practice.' },
     units: [
       {
         id: 'fraction-basics',

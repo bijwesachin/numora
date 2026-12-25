@@ -3,6 +3,7 @@ import { CategoryPage } from '@/pages/CategoryPage';
 import { ConceptPage } from '@/pages/ConceptPage';
 import { DailyQuizPage } from '@/pages/DailyQuizPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { FractionLabPage, FractionLessonPage } from '@/pages/FractionLabPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { TimesTablesPage } from '@/pages/TimesTablesPage';
 import { SearchPage } from '@/pages/SearchPage';
@@ -22,6 +23,8 @@ export const routes = [
       { path: '/practice', element: <PracticePage /> },
       { path: '/saved', element: <SavedPage /> },
       { path: '/times-tables', element: <TimesTablesPage /> },
+      { path: '/fractions', element: <FractionLabPage /> },
+      { path: '/fractions/:lessonId', element: <FractionLessonPage /> },
       { path: '/search', element: <SearchPage /> },
       { path: '/cards/:cardId', element: <CardStudyPage /> },
       { path: '*', element: <NotFoundPage /> },

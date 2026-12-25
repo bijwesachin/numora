@@ -66,3 +66,17 @@
 .frac.frac-sm {
   font-size: 0.8em;
 }
+
+/* Canceling: the old number is struck through, with the new small number beside it. */
+.frac-canceled {
+  color: #94a3b8;
+  text-decoration: line-through;
+  text-decoration-color: #e11d48;
+  text-decoration-thickness: 0.1em;
+}
+.frac-now {
+  margin-left: 0.15em;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: #be123c;
+}

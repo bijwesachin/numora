@@ -43,7 +43,7 @@ export function CategoryPage() {
         >
           <span>
             <span className="block text-lg font-semibold">{category.feature.label}</span>
-            <span className="text-indigo-100">Interactive chart, tricks and a speed game — all saved to your progress.</span>
+            <span className="text-indigo-100">{category.feature.blurb}</span>
           </span>
           <span aria-hidden="true" className="text-3xl">
             →

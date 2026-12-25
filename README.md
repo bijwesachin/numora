@@ -70,6 +70,17 @@ memorized only after several fast, correct answers on different days. Logic live
 `src/domain/timesTables.ts`. Times-table facts are kept out of the general Daily Review because they
 have their own typed daily session.
 
+## Fraction Lab (`/fractions`)
+
+Five short lessons (simplify, cancel, mixed numbers, divide, find n) and a Unit Challenge, opened from the
+Fractions topic. Each lesson goes explanation → example, one step at a time → why it works → watch out → practice.
+
+- Lesson text and practice problems live in `src/content/grade5/fractionLessons.ts`. Write fractions as `3/4` or
+  `2 1/6`, a 9 canceled to 3 as `{9>3}`, and the cover-up box as `[[…]]`; `MathLine` draws them stacked.
+- `src/domain/fractions/` has the exact integer math, answer checking with hints for common mistakes, and the
+  "More practice" generator. `problems.ts` builds the hints and steps for lesson and generated problems alike.
+- Results are saved in the same progress snapshot (`fractionLessons`), separate from flashcard mastery.
+
 ## Architecture
 
 ```
@@ -105,6 +116,7 @@ storage, or content.
 | `/topics/:categoryId` | Units and concepts with completion, mastery, due, weak flags |
 | `/concepts/:conceptId` | Concept overview: memory hook, prerequisites, learning path, reset |
 | `/concepts/:conceptId/study` | Flashcard deck in learning-path order |
+| `/fractions`, `/fractions/:lessonId` | Fraction Lab lessons and one lesson |
 | `/review`, `/practice`, `/saved` | Due cards, prioritized weak cards, bookmarks |
 | `/search?q=…` | Search topics and cards (press <kbd>/</kbd> anywhere) |
 | `/cards/:cardId` | One card on its own, opened from search |

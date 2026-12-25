@@ -1,3 +1,4 @@
+import { type FractionLessonsProgress, parseFractionLessons } from '@/domain/fractions/lessonProgress';
 import { parseQuizScores, type QuizScores } from '@/domain/quizScores';
 import type { CardProgress } from '@/domain/review/types';
 
@@ -10,6 +11,8 @@ export interface ProgressSnapshot {
   bookmarks: string[];
   /** Daily quiz answers by day. Optional: snapshots saved before the quiz existed don't have it. */
   quizScores?: QuizScores;
+  /** Fraction Lab results by lesson. Optional: older snapshots don't have it. */
+  fractionLessons?: FractionLessonsProgress;
   updatedAt: string | null;
 }
 
@@ -47,6 +50,7 @@ export function parseSnapshot(raw: unknown): ProgressSnapshot {
     cards,
     bookmarks,
     quizScores: parseQuizScores(data.quizScores),
+    fractionLessons: parseFractionLessons(data.fractionLessons),
     updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null,
   };
 }
