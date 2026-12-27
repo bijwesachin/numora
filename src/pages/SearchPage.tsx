@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/app/AppShell';
 import { curriculum } from '@/content';
+import { SEARCH_PAGES } from '@/content/searchPages';
 import { MathText } from '@/components/MathText';
 import { CARD_TYPE_LABEL } from '@/domain/flashcard';
 import { buildSearchIndex, search, type SearchIndex } from '@/domain/search';
@@ -9,27 +10,27 @@ import { buildSearchIndex, search, type SearchIndex } from '@/domain/search';
 let index: SearchIndex | undefined;
 /** Built on first use and kept for the session. */
 function getIndex(): SearchIndex {
-  index ??= buildSearchIndex(curriculum);
+  index ??= buildSearchIndex(curriculum, SEARCH_PAGES);
   return index;
 }
 
-const SUGGESTIONS = ['equivalent fractions', '7 × 8', 'negative numbers', 'area', 'remainder', 'decimals', 'gcf', 'volume'];
+const SUGGESTIONS = ['equivalent fractions', 'mixed numbers', '7 × 8', 'negative numbers', 'area', 'remainder', 'decimals', 'gcf', 'volume'];
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const results = useMemo(() => (query.trim() ? search(getIndex(), query) : undefined), [query]);
-  const total = results ? results.concepts.length + results.cards.length : 0;
+  const total = results ? results.pages.length + results.concepts.length + results.cards.length : 0;
 
   const setQuery = (q: string) => setParams(q ? { q } : {}, { replace: true });
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="🔍 Search" subtitle="Find any topic, rule or problem." />
+      <PageHeader title="🔍 Search" subtitle="Find any lesson, topic, rule or problem." />
 
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6">
         <label htmlFor="search-input" className="sr-only">
-          Search topics and cards
+          Search lessons, topics and cards
         </label>
         <input
           id="search-input"
@@ -58,6 +59,29 @@ export function SearchPage() {
           <p className="text-slate-500">Check the spelling, or try fewer or different words.</p>
           <Suggestions onPick={setQuery} />
         </div>
+      )}
+
+      {results && results.pages.length > 0 && (
+        <section aria-labelledby="page-results" className="mb-8">
+          <h2 id="page-results" className="mb-3 text-lg font-semibold">
+            Lessons &amp; games
+          </h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {results.pages.map(({ id, title, subtitle, page }) => (
+              <li key={id}>
+                <Link to={page!.href} className="flex h-full items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200 hover:shadow-md hover:ring-slate-300">
+                  <span aria-hidden="true" className="text-2xl">
+                    {page!.icon}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{title}</span>
+                    <span className="block text-sm text-slate-500">{subtitle}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {results && results.concepts.length > 0 && (

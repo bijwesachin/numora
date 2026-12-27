@@ -6,14 +6,29 @@ import type { Flashcard } from './flashcard';
  * with every field pre-normalized, so each keystroke is a quick scan (~2,000 documents).
  */
 
-export interface SearchResult {
-  kind: 'concept' | 'card';
+/** A lesson or tool outside the flashcard curriculum. */
+export interface SearchPageEntry {
   id: string;
-  conceptId: string;
+  href: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  /** Other words students might type for it. */
+  keywords: string;
+  /** Lesson wording and problems, counted least. */
+  text: string;
+}
+
+export interface SearchResult {
+  kind: 'page' | 'concept' | 'card';
+  id: string;
+  /** Missing for pages, which aren't part of a flashcard concept. */
+  conceptId?: string;
   title: string;
   subtitle: string;
   score: number;
   card?: Flashcard;
+  page?: SearchPageEntry;
 }
 
 interface Field {
@@ -22,14 +37,16 @@ interface Field {
 }
 
 interface SearchDoc {
-  kind: 'concept' | 'card';
+  kind: 'page' | 'concept' | 'card';
   id: string;
-  conceptId: string;
+  /** Missing for pages, which aren't part of a flashcard concept. */
+  conceptId?: string;
   title: string;
   subtitle: string;
   normTitle: string;
   fields: Field[];
   card?: Flashcard;
+  page?: SearchPageEntry;
 }
 
 export interface SearchIndex {
@@ -40,6 +57,8 @@ const WEIGHTS = {
   conceptTitle: 10,
   unitOrCategory: 4,
   conceptText: 3,
+  pageKeywords: 4,
+  pageText: 1,
   cardFront: 5,
   cardTags: 3,
   cardBack: 3,
@@ -96,8 +115,20 @@ function cardText(card: Flashcard): string {
   return [card.rule, card.explanation, card.example, card.memoryHook, card.commonMistake, card.hint, ...(card.steps ?? [])].filter(Boolean).join(' ');
 }
 
-export function buildSearchIndex(index: CurriculumIndex): SearchIndex {
-  const docs: SearchDoc[] = [];
+export function buildSearchIndex(index: CurriculumIndex, pages: readonly SearchPageEntry[] = []): SearchIndex {
+  const docs: SearchDoc[] = pages.map((page) => ({
+    kind: 'page',
+    id: page.id,
+    title: page.title,
+    subtitle: page.subtitle,
+    normTitle: normalize(page.title),
+    page,
+    fields: [
+      { text: normalize(page.title), weight: WEIGHTS.conceptTitle },
+      { text: normalize(`${page.subtitle} ${page.keywords}`), weight: WEIGHTS.pageKeywords },
+      { text: normalize(page.text), weight: WEIGHTS.pageText },
+    ],
+  }));
   for (const category of index.categories) {
     for (const unit of index.unitsOf(category.id)) {
       for (const concept of index.conceptsOfUnit(unit.id)) {
@@ -153,9 +184,9 @@ function matchScore(field: string, alternatives: string[]): number {
  * Every word in the query must match somewhere in a document (synonyms count). Matches in
  * titles and at the start of words score higher; topics get a small boost over cards.
  */
-export function search(idx: SearchIndex, query: string, limits = { concepts: 8, cards: 30 }): { concepts: SearchResult[]; cards: SearchResult[] } {
+export function search(idx: SearchIndex, query: string, { pages = 6, concepts = 8, cards = 30 }: { pages?: number; concepts?: number; cards?: number } = {}): { pages: SearchResult[]; concepts: SearchResult[]; cards: SearchResult[] } {
   const tokens = tokenize(query);
-  if (tokens.length === 0) return { concepts: [], cards: [] };
+  if (tokens.length === 0) return { pages: [], concepts: [], cards: [] };
   const phrase = normalize(query);
   const groups = tokens.map((t) => [t, ...(SYNONYMS[t] ?? [])]);
 
@@ -178,12 +209,13 @@ export function search(idx: SearchIndex, query: string, limits = { concepts: 8, 
       else if (doc.fields.some((f) => f.text.includes(phrase))) score += 5;
     }
     if (doc.kind === 'concept') score += 5;
-    scored.push({ kind: doc.kind, id: doc.id, conceptId: doc.conceptId, title: doc.title, subtitle: doc.subtitle, score, card: doc.card });
+    scored.push({ kind: doc.kind, id: doc.id, conceptId: doc.conceptId, title: doc.title, subtitle: doc.subtitle, score, card: doc.card, page: doc.page });
   }
 
   scored.sort((a, b) => b.score - a.score || a.title.length - b.title.length || a.id.localeCompare(b.id));
   return {
-    concepts: scored.filter((r) => r.kind === 'concept').slice(0, limits.concepts),
-    cards: scored.filter((r) => r.kind === 'card').slice(0, limits.cards),
+    pages: scored.filter((r) => r.kind === 'page').slice(0, pages),
+    concepts: scored.filter((r) => r.kind === 'concept').slice(0, concepts),
+    cards: scored.filter((r) => r.kind === 'card').slice(0, cards),
   };
 }

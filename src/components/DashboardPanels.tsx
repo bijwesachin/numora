@@ -1,10 +1,42 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Concept } from '@/domain/curriculum';
 import { QUIZ_KINDS, type QuizScores } from '@/domain/quizScores';
 import type { PrioritizedCard } from '@/domain/progress/weakAreas';
 import { ScoreLine } from './quiz/QuizScores';
 
 const panel = 'flex flex-col gap-3 rounded-3xl p-5 ring-1';
+
+/** Search box on the home page. Opens the search page with the typed words. */
+export function HomeSearch() {
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+  return (
+    <form
+      role="search"
+      className="flex min-w-0 gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = query.trim();
+        navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+      }}
+    >
+      <input
+        type="search"
+        aria-label="Search lessons, topics and cards"
+        autoComplete="off"
+        enterKeyHint="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Try “fractions”"
+        className="w-full min-w-0 flex-1 rounded-2xl bg-white px-4 py-3 text-lg shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+      />
+      <button type="submit" className="rounded-2xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700">
+        Search
+      </button>
+    </form>
+  );
+}
 
 export function DailyReview({ dueCount, tablesDue }: { dueCount: number; tablesDue: number }) {
   return (

@@ -35,6 +35,22 @@ describe('Search', () => {
     expect(screen.getByRole('link', { name: /Study the whole/ })).toHaveAttribute('href', '/concepts/tt-7/study');
   });
 
+  it('finds Fraction Lab lessons and opens them', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/search?q=keep change flip');
+    const lessons = screen.getByRole('region', { name: 'Lessons & games' });
+    await user.click(within(lessons).getByRole('link', { name: /Divide fractions/ }));
+    expect(router.state.location.pathname).toBe('/fractions/divide');
+  });
+
+  it('searches from the home page', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await user.type(screen.getByRole('searchbox'), '7 × 8 & more{Enter}');
+    expect(router.state.location.pathname).toBe('/search');
+    expect(screen.getByRole('searchbox')).toHaveValue('7 × 8 & more');
+  });
+
   it('says so when nothing matches', async () => {
     renderAt('/search?q=zzqxwv');
     expect(screen.getByText(/No matches for/)).toBeInTheDocument();

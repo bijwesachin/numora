@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { curriculum } from '@/content';
-import { DailyQuiz, DailyReview, UpNext, WeakAreas } from '@/components/DashboardPanels';
+import { DailyQuiz, DailyReview, HomeSearch, UpNext, WeakAreas } from '@/components/DashboardPanels';
 import { ProgressBar } from '@/components/ProgressBar';
 import { TopicCard } from '@/components/TopicCard';
 import { dayKey } from '@/domain/dailyQuiz';
@@ -50,6 +50,8 @@ export function DashboardPage() {
           <ProgressBar label="Mastery" value={view.overall.masteryPercent} barClass="bg-emerald-500" />
         </div>
       </header>
+
+      <HomeSearch />
 
       <div className="grid gap-4 md:grid-cols-3">
         <DailyReview dueCount={view.due} tablesDue={view.tables.due} />

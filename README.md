@@ -118,7 +118,7 @@ storage, or content.
 | `/concepts/:conceptId/study` | Flashcard deck in learning-path order |
 | `/fractions`, `/fractions/:lessonId` | Fraction Lab lessons and one lesson |
 | `/review`, `/practice`, `/saved` | Due cards, prioritized weak cards, bookmarks |
-| `/search?q=…` | Search topics and cards (press <kbd>/</kbd> anywhere) |
+| `/search?q=…` | Search lessons, topics and cards (press <kbd>/</kbd> anywhere) |
 | `/cards/:cardId` | One card on its own, opened from search |
 
 ### Review & mastery
