@@ -48,9 +48,9 @@ const canMatch = (a: Frac, b: Frac) => lcm(a.den, b.den) <= MAX_COMMON;
 
 const CANDIDATE: Record<FractionLessonId, (random: Random) => FractionProblem | null> = {
   simplify(random) {
-    const f = proper(random, MAX_DENOMINATOR);
+    const f = random() < 0.4 ? mixed(random) : proper(random, MAX_DENOMINATOR);
     const by = between(random, 2, 6);
-    return f.den * by <= 40 ? simplifyProblem(`${f.num * by}/${f.den * by}`) : null;
+    return Math.max(f.num, f.den) * by <= 40 ? simplifyProblem(`${f.num * by}/${f.den * by}`) : null;
   },
 
   cancel(random) {
@@ -74,7 +74,7 @@ const CANDIDATE: Record<FractionLessonId, (random: Random) => FractionProblem | 
 
   unknown(random) {
     const kind = pick(random, ['n-minus', 'minus-n', 'n-divided', 'divided-by-n'] as const);
-    const [known, n] = [proper(random, 8), proper(random, 8)];
+    const [known, n] = random() < 0.4 ? [mixed(random), either(random)] : [proper(random, 8), proper(random, 8)];
     // Choose n first, then work out the other side of the equals sign.
     const result = { 'n-minus': subtract(n, known), 'minus-n': subtract(known, n), 'n-divided': divide(n, known), 'divided-by-n': divide(known, n) }[kind];
     if (!isFriendly(result) || !canMatch(known, result)) return null;

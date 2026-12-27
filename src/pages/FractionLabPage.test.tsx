@@ -68,11 +68,14 @@ describe('Fraction Lab', () => {
     expect(within(steps).getAllByRole('listitem')).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Show the first step' }));
+    await user.click(screen.getByRole('button', { name: 'Show the next step' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/Why it works/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/Watch out for/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start practice' }));
-    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Question 1 of 5')).toBeInTheDocument();
   });
 
   it('works with the number pad, saves progress and continues where it left off', async () => {
@@ -87,11 +90,11 @@ describe('Fraction Lab', () => {
     cleanup();
 
     await openPractice('simplify');
-    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Question 2 of 5')).toBeInTheDocument();
     cleanup();
 
     renderAt('/fractions');
-    expect(screen.getByText('1 of 3 solved')).toBeInTheDocument();
+    expect(screen.getByText('1 of 5 solved')).toBeInTheDocument();
   });
 
   it('keeps typing in the same box after deleting its only digit', async () => {

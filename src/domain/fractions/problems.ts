@@ -42,7 +42,7 @@ function build({ mistakes, answer, ...rest }: Draft): FractionProblem {
     if (!value || value.num < 0 || equals(value, answer) || kept.some((k) => equals(k.value, value))) continue;
     kept.push({ value, hint });
   }
-  const answerText = rest.goal === 'improper' ? formatFrac(answer) : formatMixed(answer);
+  const answerText = rest.goal === 'improper' || rest.goal === 'simplest' ? formatFrac(answer) : formatMixed(answer);
   return {
     ...rest,
     id: `${rest.goal}:${rest.math}`,
@@ -72,7 +72,7 @@ export function simplifyProblem(text: string): FractionProblem {
     answer,
     goal: 'simplest',
     hint: `Look for a number that goes into both ${start.num} and ${start.den}.`,
-    steps: [`${g} goes into both ${start.num} and ${start.den}.`, `Top: ${start.num} ÷ ${g} = ${answer.num}`, `Bottom: ${start.den} ÷ ${g} = ${answer.den}`, `${text} = ${formatFrac(answer)}`],
+    steps: [`${g} goes into both ${start.num} and ${start.den}.`, `Top: ${start.num} ÷ ${g} = ${answer.num}`, `Bottom: ${start.den} ÷ ${g} = ${answer.den}`, `${text} = ${formatFrac(answer)}`, ...(answer.num > answer.den ? [`You can also write ${formatFrac(answer)} = ${formatMixed(answer)}`] : [])],
     mistakes: [
       [frac(answer.num, start.den), oneSided],
       [frac(start.num, answer.den), oneSided],
@@ -254,6 +254,7 @@ export function unknownProblem(kind: UnknownKind, known: string, result: string)
   const c = parseFrac(result);
   const trick = WHOLE_NUMBER_TRICK[kind];
   const think = `Try whole numbers: ${trick.like}. You ${trick.act}, so ${trick.answer}.`;
+  const mixedHint = `${known}|${result}`.includes(' ') ? ' Change mixed numbers to improper fractions first.' : '';
   const base = { ask: 'Find n', goal: 'value', findsN: true } as const;
   const addedAcross: [Frac, string] = [frac(a.num + c.num, a.den + c.den), 'Don’t add the bottoms. Make the bottoms match, then add only the tops.'];
   switch (kind) {
@@ -262,7 +263,7 @@ export function unknownProblem(kind: UnknownKind, known: string, result: string)
         ...base,
         math: `n − ${known} = ${result}`,
         answer: add(c, a),
-        hint: `${think}${matchHint(c, a)}`,
+        hint: `${think}${mixedHint}${matchHint(c, a)}`,
         steps: [think, `Do the same here: n = ${result} + ${known}`, ...convertSteps(result, known), ...combineSteps(c, '+', a)],
         mistakes: [
           [subtract(c, a), 'It looks like you subtracted. Something was taken away from n, so add it back.'],
@@ -275,7 +276,7 @@ export function unknownProblem(kind: UnknownKind, known: string, result: string)
         ...base,
         math: `${known} − n = ${result}`,
         answer: subtract(a, c),
-        hint: `${think}${matchHint(a, c)}`,
+        hint: `${think}${mixedHint}${matchHint(a, c)}`,
         steps: [think, `Do the same here: n = ${known} − ${result}`, ...convertSteps(known, result), ...combineSteps(a, '−', c)],
         mistakes: [[add(a, c), 'It looks like you added. When n comes after −, subtract again.'], addedAcross],
       });
@@ -284,7 +285,7 @@ export function unknownProblem(kind: UnknownKind, known: string, result: string)
         ...base,
         math: `n ÷ ${known} = ${result}`,
         answer: multiply(c, a),
-        hint: think,
+        hint: `${think}${mixedHint}`,
         steps: [think, `Do the same here: n = ${result} × ${known}`, ...convertSteps(result, known), ...multiplySteps(c, a)],
         mistakes: [
           [divide(c, a), 'It looks like you divided. n was divided, so multiply to undo it.'],
@@ -296,7 +297,7 @@ export function unknownProblem(kind: UnknownKind, known: string, result: string)
         ...base,
         math: `${known} ÷ n = ${result}`,
         answer: divide(a, c),
-        hint: think,
+        hint: `${think}${mixedHint}`,
         steps: [think, `Do the same here: n = ${known} ÷ ${result}`, ...divideSteps(known, result)],
         mistakes: [
           [multiply(a, c), 'It looks like you multiplied. When n comes after ÷, divide again.'],

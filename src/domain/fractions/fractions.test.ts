@@ -78,6 +78,9 @@ describe('checking answers', () => {
     expect(check(simple, '4/10')).toMatchObject({ kind: 'wrong-form', message: expect.stringContaining('started with') });
     expect(check(simplifyProblem('8/24'), '4/12')).toMatchObject({ kind: 'wrong-form', message: expect.stringContaining('again') });
 
+    for (const text of ['3/2', '1 1/2']) expect(check(simplifyProblem('18/12'), text).kind).toBe('correct');
+    for (const text of ['9/6', '1 6/12']) expect(check(simplifyProblem('18/12'), text).kind).toBe('wrong-form');
+
     expect(check(toImproperProblem('3 2/3'), '11/3').kind).toBe('correct');
     expect(check(toImproperProblem('3 2/3'), '3 2/3').kind).toBe('wrong-form');
     expect(check(toMixedProblem('20/8'), '2 1/2').kind).toBe('correct');
@@ -152,6 +155,14 @@ describe('problem generator', () => {
     if (right === undefined) return value(left!);
     return equals(value(left!), value(right)) ? answer : frac(-1);
   }
+});
+
+it.each(['simplify', 'unknown'] as const)('%s practice includes improper or mixed numbers', (lesson) => {
+  const random = seededRandom(11);
+  const problems = Array.from({ length: 200 }, () => generateProblem(lesson, random));
+  const big = problems.filter((p) => (lesson === 'simplify' ? p.answer.num > p.answer.den : /\d \d/.test(p.math)));
+  expect(big.length).toBeGreaterThan(30);
+  expect(big.length).toBeLessThan(170);
 });
 
 describe('lesson progress', () => {

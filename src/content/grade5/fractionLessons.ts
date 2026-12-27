@@ -53,6 +53,15 @@ export const FRACTION_LESSONS: FractionLesson[] = [
         ],
       },
       {
+        kind: 'example',
+        title: 'The top can be bigger',
+        math: '10/4',
+        steps: [
+          { say: 'It works the same way. Divide both by 2.', math: '10/4 = 5/2' },
+          { say: 'You can also write it as a mixed number.', math: '5/2 = 2 1/2' },
+        ],
+      },
+      {
         kind: 'why',
         title: 'It is the same pizza',
         lines: ['The slices are bigger, so you need fewer of them.', 'You still have the same amount.'],
@@ -61,7 +70,7 @@ export const FRACTION_LESSONS: FractionLesson[] = [
       },
       { kind: 'watch', title: 'Change both numbers', lines: ['Always divide the top and the bottom.', 'If you change only one, the amount changes.'] },
     ],
-    practice: [simplifyProblem('4/10'), simplifyProblem('9/12'), simplifyProblem('5/15')],
+    practice: [simplifyProblem('4/10'), simplifyProblem('9/12'), simplifyProblem('5/15'), simplifyProblem('18/12'), simplifyProblem('20/15')],
   },
   {
     id: 'cancel',
@@ -185,6 +194,17 @@ export const FRACTION_LESSONS: FractionLesson[] = [
       { kind: 'explain', title: 'When you see ÷', lines: ['n comes first? Multiply.', 'n comes second? Divide.'], math: ['n ÷ 4 = 3,  so  n = 12', '12 ÷ n = 3,  so  n = 4'] },
       {
         kind: 'example',
+        title: 'Now with mixed numbers',
+        math: 'n − 1 1/3 = 2 1/6',
+        steps: [
+          { say: 'n comes first, before −. So add.', math: 'n = 2 1/6 + 1 1/3' },
+          { say: 'Use improper fractions.', math: 'n = 13/6 + 4/3' },
+          { say: 'Make the bottoms match.', math: 'n = 13/6 + 8/6 = 21/6' },
+          { say: 'Simplify. Then write a mixed number.', math: 'n = 7/2 = 3 1/2' },
+        ],
+      },
+      {
+        kind: 'example',
         title: 'Cover it with a box',
         math: '2 1/6 − n ÷ 3 2/3 = 1 5/6',
         steps: [
@@ -204,6 +224,9 @@ export const FRACTION_LESSONS: FractionLesson[] = [
       unknownProblem('minus-n', '5/6', '1/3'),
       unknownProblem('n-divided', '2/3', '3/4'),
       unknownProblem('divided-by-n', '3/4', '1/2'),
+      unknownProblem('n-minus', '1 1/2', '2 1/4'),
+      unknownProblem('minus-n', '3 1/2', '1 3/4'),
+      unknownProblem('n-divided', '1 1/2', '1 2/3'),
       coverUpProblem('2 1/6', '1 2/9', '1 5/6'),
     ],
   },
