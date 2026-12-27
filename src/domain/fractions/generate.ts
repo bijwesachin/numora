@@ -1,4 +1,4 @@
-import { add, divide, formatMixed, type Frac, frac, gcd, lcm, multiply, simplify, subtract } from './fraction';
+import { add, divide, equals, formatMixed, type Frac, frac, gcd, lcm, multiply, simplify, subtract } from './fraction';
 import { coverUpProblem, divideProblem, divideThenSubtractProblem, type FractionProblem, multiplyProblem, simplifyProblem, toImproperProblem, toMixedProblem, unknownProblem } from './problems';
 
 export type FractionLessonId = 'simplify' | 'cancel' | 'mixed' | 'divide' | 'unknown' | 'challenge';
@@ -9,6 +9,8 @@ export const MAX_NUMERATOR = 40;
 /** Biggest matching bottom needed to add or subtract. */
 const MAX_COMMON = 36;
 const MAX_TRIES = 5000;
+/** Share of division tries that are mixed ÷ mixed. More of them are thrown away, so about 1 in 3 kept problems are. */
+const MIXED_BY_MIXED = 0.4;
 
 type Random = () => number;
 
@@ -68,17 +70,23 @@ const CANDIDATE: Record<FractionLessonId, (random: Random) => FractionProblem | 
   },
 
   divide(random) {
+    if (random() < MIXED_BY_MIXED) {
+      const [a, b] = [mixed(random, 5), mixed(random, 5)];
+      return equals(a, b) ? null : divideProblem(formatMixed(a), formatMixed(b));
+    }
     const [a, b] = [either(random), random() < 0.15 ? frac(between(random, 2, 5)) : either(random)];
-    return a.num * b.den === b.num * a.den ? null : divideProblem(formatMixed(a), formatMixed(b));
+    return equals(a, b) ? null : divideProblem(formatMixed(a), formatMixed(b));
   },
 
   unknown(random) {
-    const kind = pick(random, ['n-minus', 'minus-n', 'n-divided', 'divided-by-n'] as const);
+    const kind = pick(random, ['n-plus', 'n-times', 'n-minus', 'minus-n', 'n-divided', 'divided-by-n'] as const);
     const [known, n] = random() < 0.4 ? [mixed(random), either(random)] : [proper(random, 8), proper(random, 8)];
     // Choose n first, then work out the other side of the equals sign.
-    const result = { 'n-minus': subtract(n, known), 'minus-n': subtract(known, n), 'n-divided': divide(n, known), 'divided-by-n': divide(known, n) }[kind];
+    const result = { 'n-plus': add(n, known), 'n-times': multiply(n, known), 'n-minus': subtract(n, known), 'minus-n': subtract(known, n), 'n-divided': divide(n, known), 'divided-by-n': divide(known, n) }[kind];
     if (!isFriendly(result) || !canMatch(known, result)) return null;
-    return unknownProblem(kind, formatMixed(known), formatMixed(result));
+    // x next to × is confusing, so × problems always use n.
+    const letter = kind !== 'n-times' && random() < 0.5 ? 'x' : 'n';
+    return unknownProblem(kind, formatMixed(known), formatMixed(result), letter);
   },
 
   challenge(random) {

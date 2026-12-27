@@ -21,8 +21,8 @@ export interface FractionProblem {
   answer: Frac;
   answerText: string;
   goal: AnswerGoal;
-  /** The answer is the value of n. */
-  findsN?: boolean;
+  /** The letter to find, when the answer is the value of n or x. */
+  letter?: string;
   hint: string;
   steps: string[];
   /** Wrong answers that show which mistake was made. */
@@ -48,7 +48,7 @@ function build({ mistakes, answer, ...rest }: Draft): FractionProblem {
     id: `${rest.goal}:${rest.math}`,
     answer,
     answerText,
-    steps: rest.findsN ? [...rest.steps, `So n = ${answerText}`] : rest.steps,
+    steps: rest.letter ? [...rest.steps, `So ${rest.letter} = ${answerText}`] : rest.steps,
     mistakes: kept,
   };
 }
@@ -239,68 +239,92 @@ function matchHint(a: Frac, b: Frac): string {
   return off ? ` Make the bottoms match: ${formatFrac(off)} = ${(off.num * den) / off.den}/${den}` : '';
 }
 
-/** n − a = c, a − n = c, n ÷ a = c, a ÷ n = c. */
-export type UnknownKind = 'n-minus' | 'minus-n' | 'n-divided' | 'divided-by-n';
+/** n + a = c, n − a = c, a − n = c, n × a = c, n ÷ a = c, a ÷ n = c. */
+export type UnknownKind = 'n-plus' | 'n-times' | 'n-minus' | 'minus-n' | 'n-divided' | 'divided-by-n';
 
 const WHOLE_NUMBER_TRICK: Record<UnknownKind, { like: string; answer: string; act: string }> = {
+  'n-plus': { like: 'n + 3 = 10', answer: 'n = 7', act: 'subtract' },
+  'n-times': { like: 'n × 4 = 12', answer: 'n = 3', act: 'divide' },
   'n-minus': { like: 'n − 3 = 7', answer: 'n = 10', act: 'add' },
   'minus-n': { like: '10 − n = 7', answer: 'n = 3', act: 'subtract' },
   'n-divided': { like: 'n ÷ 4 = 3', answer: 'n = 12', act: 'multiply' },
   'divided-by-n': { like: '12 ÷ n = 3', answer: 'n = 4', act: 'divide' },
 };
 
-export function unknownProblem(kind: UnknownKind, known: string, result: string): FractionProblem {
+/** `letter` stands for the unknown. Avoid x with ×, where the two are easy to mix up. */
+export function unknownProblem(kind: UnknownKind, known: string, result: string, letter: 'n' | 'x' = 'n'): FractionProblem {
   const a = parseFrac(known);
   const c = parseFrac(result);
   const trick = WHOLE_NUMBER_TRICK[kind];
-  const think = `Try whole numbers: ${trick.like}. You ${trick.act}, so ${trick.answer}.`;
+  const think = `Try whole numbers: ${trick.like.replace('n', letter)}. You ${trick.act}, so ${trick.answer.replace('n', letter)}.`;
   const mixedHint = `${known}|${result}`.includes(' ') ? ' Change mixed numbers to improper fractions first.' : '';
-  const base = { ask: 'Find n', goal: 'value', findsN: true } as const;
+  const base = { ask: `Find ${letter}`, goal: 'value', letter } as const;
   const addedAcross: [Frac, string] = [frac(a.num + c.num, a.den + c.den), 'Don’t add the bottoms. Make the bottoms match, then add only the tops.'];
   switch (kind) {
+    case 'n-plus':
+      return build({
+        ...base,
+        math: `${letter} + ${known} = ${result}`,
+        answer: subtract(c, a),
+        hint: `${think}${mixedHint}${matchHint(c, a)}`,
+        steps: [think, `Do the same here: ${letter} = ${result} − ${known}`, ...convertSteps(result, known), ...combineSteps(c, '−', a)],
+        mistakes: [[add(c, a), `It looks like you added. Something was added to ${letter}, so subtract it.`], addedAcross],
+      });
+    case 'n-times':
+      return build({
+        ...base,
+        math: `${letter} × ${known} = ${result}`,
+        answer: divide(c, a),
+        hint: `${think}${mixedHint}`,
+        steps: [think, `Do the same here: ${letter} = ${result} ÷ ${known}`, ...divideSteps(result, known)],
+        mistakes: [
+          [multiply(c, a), 'It looks like you multiplied. Undo × by dividing.'],
+          [divide(a, c), `Check the order. Start with ${result}, then divide by ${known}`],
+        ],
+      });
     case 'n-minus':
       return build({
         ...base,
-        math: `n − ${known} = ${result}`,
+        math: `${letter} − ${known} = ${result}`,
         answer: add(c, a),
         hint: `${think}${mixedHint}${matchHint(c, a)}`,
-        steps: [think, `Do the same here: n = ${result} + ${known}`, ...convertSteps(result, known), ...combineSteps(c, '+', a)],
+        steps: [think, `Do the same here: ${letter} = ${result} + ${known}`, ...convertSteps(result, known), ...combineSteps(c, '+', a)],
         mistakes: [
-          [subtract(c, a), 'It looks like you subtracted. Something was taken away from n, so add it back.'],
-          [subtract(a, c), 'It looks like you subtracted. Something was taken away from n, so add it back.'],
+          [subtract(c, a), `It looks like you subtracted. Something was taken away from ${letter}, so add it back.`],
+          [subtract(a, c), `It looks like you subtracted. Something was taken away from ${letter}, so add it back.`],
           addedAcross,
         ],
       });
     case 'minus-n':
       return build({
         ...base,
-        math: `${known} − n = ${result}`,
+        math: `${known} − ${letter} = ${result}`,
         answer: subtract(a, c),
         hint: `${think}${mixedHint}${matchHint(a, c)}`,
-        steps: [think, `Do the same here: n = ${known} − ${result}`, ...convertSteps(known, result), ...combineSteps(a, '−', c)],
-        mistakes: [[add(a, c), 'It looks like you added. When n comes after −, subtract again.'], addedAcross],
+        steps: [think, `Do the same here: ${letter} = ${known} − ${result}`, ...convertSteps(known, result), ...combineSteps(a, '−', c)],
+        mistakes: [[add(a, c), `It looks like you added. When ${letter} comes after −, subtract again.`], addedAcross],
       });
     case 'n-divided':
       return build({
         ...base,
-        math: `n ÷ ${known} = ${result}`,
+        math: `${letter} ÷ ${known} = ${result}`,
         answer: multiply(c, a),
         hint: `${think}${mixedHint}`,
-        steps: [think, `Do the same here: n = ${result} × ${known}`, ...convertSteps(result, known), ...multiplySteps(c, a)],
+        steps: [think, `Do the same here: ${letter} = ${result} × ${known}`, ...convertSteps(result, known), ...multiplySteps(c, a)],
         mistakes: [
-          [divide(c, a), 'It looks like you divided. n was divided, so multiply to undo it.'],
-          [divide(a, c), 'It looks like you divided. n was divided, so multiply to undo it.'],
+          [divide(c, a), 'It looks like you divided. Undo ÷ by multiplying.'],
+          [divide(a, c), 'It looks like you divided. Undo ÷ by multiplying.'],
         ],
       });
     case 'divided-by-n':
       return build({
         ...base,
-        math: `${known} ÷ n = ${result}`,
+        math: `${known} ÷ ${letter} = ${result}`,
         answer: divide(a, c),
         hint: `${think}${mixedHint}`,
-        steps: [think, `Do the same here: n = ${known} ÷ ${result}`, ...divideSteps(known, result)],
+        steps: [think, `Do the same here: ${letter} = ${known} ÷ ${result}`, ...divideSteps(known, result)],
         mistakes: [
-          [multiply(a, c), 'It looks like you multiplied. When n comes after ÷, divide again.'],
+          [multiply(a, c), `It looks like you multiplied. When ${letter} comes after ÷, divide again.`],
           [divide(c, a), `Check the order. Start with ${known}, then divide by ${result}`],
         ],
       });
@@ -316,7 +340,7 @@ export function coverUpProblem(total: string, part: string, result: string): Fra
     math: `${total} − ${part} ÷ n = ${result}`,
     answer: divide(b, box),
     goal: 'value',
-    findsN: true,
+    letter: 'n',
     challenge: true,
     hint: `Cover the division with a box: ${total} − [[]] = ${result}. Find the box first.`,
     steps: [

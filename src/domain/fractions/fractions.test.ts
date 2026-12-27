@@ -99,6 +99,8 @@ describe('checking answers', () => {
     expect(hintFor(toImproperProblem('3 2/3'), '9/3')).toMatch(/add the top/);
     expect(hintFor(unknownProblem('minus-n', '5/6', '1/3'), '7/6')).toMatch(/subtract again/);
     expect(hintFor(unknownProblem('divided-by-n', '3/4', '1/2'), '3/8')).toMatch(/divide again/);
+    expect(hintFor(unknownProblem('n-plus', '1 1/4', '3 1/2', 'x'), '4 3/4')).toMatch(/added to x, so subtract/);
+    expect(hintFor(unknownProblem('n-times', '1 1/2', '3 3/4'), '5 5/8')).toMatch(/Undo × by dividing/);
     // (13/6 − 11/9) ÷ 11/3
     expect(hintFor(divideThenSubtractProblem('2 1/6', '1 2/9', '3 2/3'), '17/66')).toMatch(/subtracted before dividing/);
     expect(hintFor(coverUpProblem('2 1/6', '1 2/9', '1 5/6'), '1/3')).toMatch(/found the box/);
@@ -140,17 +142,17 @@ describe('problem generator', () => {
   function solve(math: string, answer: ReturnType<typeof frac>) {
     const [left, right] = math.split(' = ');
     const value = (side: string) => {
-      const tokens = side.split(/ ([−×÷]) /);
-      const nums = tokens.filter((_, i) => i % 2 === 0).map((t) => (t === 'n' ? answer : parseFrac(t)));
+      const tokens = side.split(/ ([+−×÷]) /);
+      const nums = tokens.filter((_, i) => i % 2 === 0).map((t) => (t === 'n' || t === 'x' ? answer : parseFrac(t)));
       const ops = tokens.filter((_, i) => i % 2 === 1);
       for (let i = 0; i < ops.length; ) {
-        if (ops[i] === '−') i++;
+        if (ops[i] === '+' || ops[i] === '−') i++;
         else {
           nums.splice(i, 2, (ops[i] === '×' ? multiply : divide)(nums[i]!, nums[i + 1]!));
           ops.splice(i, 1);
         }
       }
-      return nums.slice(1).reduce(subtract, nums[0]!);
+      return nums.slice(1).reduce((total, f, i) => (ops[i] === '+' ? add : subtract)(total, f), nums[0]!);
     };
     if (right === undefined) return value(left!);
     return equals(value(left!), value(right)) ? answer : frac(-1);
@@ -163,6 +165,24 @@ it.each(['simplify', 'unknown'] as const)('%s practice includes improper or mixe
   const big = problems.filter((p) => (lesson === 'simplify' ? p.answer.num > p.answer.den : /\d \d/.test(p.math)));
   expect(big.length).toBeGreaterThan(30);
   expect(big.length).toBeLessThan(170);
+});
+
+it('makes about a third of division practice mixed ÷ mixed, and finds both n and x', () => {
+  const random = seededRandom(5);
+  const make = (lesson: FractionLessonId) => Array.from({ length: 1000 }, () => generateProblem(lesson, random));
+  const both = make('divide').filter((p) => /^\d+ \d+\/\d+ ÷ \d+ \d/.test(p.math)).length;
+  expect(both).toBeGreaterThan(280);
+  expect(both).toBeLessThan(400);
+
+  const unknowns = make('unknown');
+  for (const p of unknowns) {
+    expect(p.math).toContain(p.letter);
+    // No step or hint may talk about the other letter.
+    const other = p.letter === 'x' ? /\bn\b/ : /\bx\b/;
+    expect([p.ask, p.hint, ...p.steps, ...p.mistakes.map((m) => m.hint)].join(' ')).not.toMatch(other);
+  }
+  expect(unknowns.some((p) => p.letter === 'x' && p.math.includes('×'))).toBe(false);
+  for (const text of ['n +', 'x +', 'n ×', '÷ x', '− n']) expect(unknowns.some((p) => p.math.includes(text))).toBe(true);
 });
 
 describe('lesson progress', () => {

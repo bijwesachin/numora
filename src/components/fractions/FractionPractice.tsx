@@ -185,7 +185,7 @@ function ProblemCard({
       )}
 
       {!done && (
-        <FractionInput key={resets} entry={entry} prefix={problem.findsN ? 'n =' : undefined} startIn={problem.goal === 'mixed' ? 'whole' : 'num'} onChange={change} onSubmit={submit} />
+        <FractionInput key={resets} entry={entry} prefix={problem.letter && `${problem.letter} =`} startIn={problem.goal === 'mixed' ? 'whole' : 'num'} onChange={change} onSubmit={submit} />
       )}
     </div>
   );
@@ -200,7 +200,7 @@ function Feedback({ result, problem, misses, solved }: { result: CheckResult; pr
         <Callout kind="answer">
           <p className="font-semibold">Correct! 🎉</p>
           <p className="text-xl leading-loose">
-            <MathLine text={problem.findsN ? `n = ${problem.answerText}` : `${problem.math} = ${problem.answerText}`} />
+            <MathLine text={problem.letter ? `${problem.letter} = ${problem.answerText}` : `${problem.math} = ${problem.answerText}`} />
           </p>
         </Callout>
       );

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { routes } from '@/app/router';
 import { MathLine } from '@/components/fractions/MathLine';
+import { fractionLesson } from '@/content/grade5/fractionLessons';
 import { useProgressStore } from '@/state/progressStore';
 
 beforeEach(() => {
@@ -140,6 +141,17 @@ describe('Fraction Lab', () => {
     await answer({ Whole: '2' });
     expect(status()).toHaveTextContent('Correct!');
     expect(saved('divide')?.solved).toHaveLength(2);
+  });
+
+  it('asks for x when the problem uses x', async () => {
+    const lesson = fractionLesson('unknown')!;
+    const at = lesson.practice.findIndex((p) => p.letter === 'x');
+    useProgressStore.setState({ fractionLessons: { unknown: { solved: lesson.practice.slice(0, at).map((p) => p.id), practiceAgain: [], extraSolved: 0 } } });
+    const { answer } = await openPractice('unknown');
+    expect(screen.getByText('Find x')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Your answer' })).toHaveTextContent('x =');
+    await answer({ Whole: '2', Top: '1', Bottom: '4' });
+    expect(status()).toHaveTextContent('Correct!');
   });
 
   it('finishes with a summary and generates more practice', async () => {

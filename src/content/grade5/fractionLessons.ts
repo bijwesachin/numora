@@ -181,6 +181,9 @@ export const FRACTION_LESSONS: FractionLesson[] = [
       divideProblem('1 1/2', '2 1/4'),
       divideProblem('3 1/3', '4'),
       divideProblem('1 2/9', '3 2/3'),
+      divideProblem('3 1/2', '1 3/4'),
+      divideProblem('2 2/3', '1 1/3'),
+      divideProblem('4 1/2', '1 1/5'),
     ],
   },
   {
@@ -190,8 +193,10 @@ export const FRACTION_LESSONS: FractionLesson[] = [
     blurb: 'Try whole numbers first',
     screens: [
       { kind: 'explain', title: 'Try an easy problem first', lines: ['Not sure what to do?', 'Use whole numbers in the same places.', 'Then do the same thing with the fractions.'] },
+      { kind: 'explain', title: 'When you see + or ×', lines: ['Undo it with the opposite.', 'See +? Subtract.', 'See ×? Divide.'], math: ['n + 3 = 10,  so  n = 7', 'n × 4 = 12,  so  n = 3'] },
       { kind: 'explain', title: 'When you see −', lines: ['n comes first? Add.', 'n comes second? Subtract.'], math: ['n − 3 = 7,  so  n = 10', '10 − n = 7,  so  n = 3'] },
       { kind: 'explain', title: 'When you see ÷', lines: ['n comes first? Multiply.', 'n comes second? Divide.'], math: ['n ÷ 4 = 3,  so  n = 12', '12 ÷ n = 3,  so  n = 4'] },
+      { kind: 'explain', title: 'n or x? Same idea', lines: ['Any letter can be the unknown number.', 'x is a letter. × means multiply.'], math: ['x + 3 = 10,  so  x = 7'] },
       {
         kind: 'example',
         title: 'Now with mixed numbers',
@@ -227,6 +232,9 @@ export const FRACTION_LESSONS: FractionLesson[] = [
       unknownProblem('n-minus', '1 1/2', '2 1/4'),
       unknownProblem('minus-n', '3 1/2', '1 3/4'),
       unknownProblem('n-divided', '1 1/2', '1 2/3'),
+      unknownProblem('n-plus', '1 1/4', '3 1/2', 'x'),
+      unknownProblem('n-times', '1 1/2', '3 3/4'),
+      unknownProblem('divided-by-n', '3 1/2', '1 3/4', 'x'),
       coverUpProblem('2 1/6', '1 2/9', '1 5/6'),
     ],
   },
